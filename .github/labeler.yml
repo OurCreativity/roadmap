@@ -1,0 +1,10 @@
+# Label PR berdasarkan file yang diubah.
+tugas:
+  - changed-files:
+      - any-glob-to-any-file: ["peserta/**"]
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ["*.md", "1-github/**", "2-python/**", "3-projek/**"]
+otomatisasi:
+  - changed-files:
+      - any-glob-to-any-file: ["cek.py", ".github/workflows/**", ".github/dependabot.yml", ".github/labeler.yml"]

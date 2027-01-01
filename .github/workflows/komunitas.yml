@@ -1,0 +1,25 @@
+# Sapaan, label PR, dan issue sepi. Logikanya ada di repo .github:
+# https://github.com/OurCreativity/.github/blob/main/.github/workflows/otomatis-komunitas.yml
+name: Komunitas
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  workflow_run:
+    workflows: ["PR masuk"]
+    types: [completed]
+  schedule:
+    - cron: "47 1 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  komunitas:
+    uses: OurCreativity/.github/.github/workflows/otomatis-komunitas.yml@main
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write

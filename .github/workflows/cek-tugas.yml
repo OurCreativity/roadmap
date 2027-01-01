@@ -1,0 +1,46 @@
+# Mengecek tugas di tiap pull request.
+# Kode peserta dijalankan di sini, jadi alur ini sengaja tanpa rahasia dan cuma boleh membaca.
+# Pengeceknya diambil dari main, supaya nggak bisa diubah lewat pull request yang sama.
+name: Cek tugas
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cek-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  cek:
+    name: Cek tugas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: dasar
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          path: kiriman
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Cek
+        shell: bash
+        env:
+          PENULIS: ${{ github.event.pull_request.user.login }}
+        run: |
+          set -o pipefail
+          git -C kiriman diff --name-only --no-renames -z HEAD^1 HEAD > berubah.txt
+          python dasar/cek.py kiriman kiriman "$PENULIS" < berubah.txt | tee hasil.txt
+      - name: Tampilkan di ringkasan
+        if: always()
+        run: |
+          { echo '```text'; cat hasil.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
